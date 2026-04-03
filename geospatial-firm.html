@@ -1,0 +1,1606 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>TerraSight — Geospatial Intelligence</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet"/>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #08100e;
+    --bg2: #0d1a16;
+    --bg3: #111f1a;
+    --surface: #152319;
+    --surface2: #1c2e25;
+    --accent: #2bffb0;
+    --accent2: #00c97e;
+    --accent-dim: rgba(43,255,176,0.1);
+    --text: #e8f0ec;
+    --text-muted: #7a9e8c;
+    --text-dim: #4a6658;
+    --border: rgba(43,255,176,0.12);
+    --border-strong: rgba(43,255,176,0.25);
+    --font-display: 'Syne', sans-serif;
+    --font-body: 'DM Sans', sans-serif;
+    --red: #ff5c5c;
+    --amber: #ffb830;
+    --blue: #4dc3ff;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-body);
+    font-size: 16px;
+    line-height: 1.7;
+    overflow-x: hidden;
+  }
+
+  /* Grid overlay texture */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(43,255,176,0.025) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(43,255,176,0.025) 1px, transparent 1px);
+    background-size: 60px 60px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* NAV */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1.25rem 4rem;
+    background: rgba(8,16,14,0.85);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .nav-logo {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: 1.2rem;
+    color: var(--text);
+    letter-spacing: -0.02em;
+  }
+
+  .nav-logo span { color: var(--accent); }
+
+  .nav-links {
+    display: flex;
+    gap: 2.5rem;
+    list-style: none;
+  }
+
+  .nav-links a {
+    color: var(--text-muted);
+    text-decoration: none;
+    font-size: 0.875rem;
+    font-weight: 400;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    transition: color 0.2s;
+  }
+  .nav-links a:hover { color: var(--accent); }
+
+  .nav-cta {
+    background: var(--accent);
+    color: #08100e !important;
+    font-weight: 500 !important;
+    padding: 0.5rem 1.25rem;
+    border-radius: 4px;
+    text-transform: none !important;
+    letter-spacing: 0 !important;
+  }
+
+  /* HERO */
+  .hero {
+    position: relative;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    padding: 8rem 4rem 6rem;
+    overflow: hidden;
+    z-index: 1;
+  }
+
+  .hero-map-bg {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    overflow: hidden;
+  }
+
+  .hero-content {
+    position: relative;
+    z-index: 2;
+    max-width: 660px;
+  }
+
+  .hero-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.75rem;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--accent);
+    border: 1px solid var(--border-strong);
+    padding: 0.35rem 0.9rem;
+    border-radius: 2px;
+    margin-bottom: 2rem;
+  }
+  .hero-tag::before {
+    content: '';
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--accent);
+    animation: pulse 2s infinite;
+  }
+  @keyframes pulse {
+    0%,100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.5; transform: scale(0.7); }
+  }
+
+  h1 {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: clamp(2.6rem, 5vw, 4.2rem);
+    line-height: 1.05;
+    letter-spacing: -0.03em;
+    color: var(--text);
+    margin-bottom: 1.5rem;
+  }
+  h1 em {
+    font-style: normal;
+    color: var(--accent);
+  }
+
+  .hero-sub {
+    font-size: 1.125rem;
+    font-weight: 300;
+    color: var(--text-muted);
+    max-width: 500px;
+    margin-bottom: 2.5rem;
+    line-height: 1.65;
+  }
+
+  .hero-actions {
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+
+  .btn-primary {
+    background: var(--accent);
+    color: #08100e;
+    font-family: var(--font-body);
+    font-weight: 500;
+    font-size: 0.95rem;
+    padding: 0.85rem 2rem;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-block;
+    transition: opacity 0.2s, transform 0.15s;
+  }
+  .btn-primary:hover { opacity: 0.88; transform: translateY(-1px); }
+
+  .btn-secondary {
+    background: transparent;
+    color: var(--text);
+    font-family: var(--font-body);
+    font-weight: 400;
+    font-size: 0.95rem;
+    padding: 0.85rem 2rem;
+    border: 1px solid var(--border-strong);
+    border-radius: 4px;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-block;
+    transition: border-color 0.2s, color 0.2s;
+  }
+  .btn-secondary:hover { border-color: var(--accent); color: var(--accent); }
+
+  .hero-stats {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    gap: 2.5rem;
+    margin-top: 4rem;
+    padding-top: 2rem;
+    border-top: 1px solid var(--border);
+  }
+
+  .hero-stat-num {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 2rem;
+    color: var(--accent);
+    line-height: 1;
+  }
+  .hero-stat-label {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-top: 4px;
+  }
+
+  /* SVG MAP BG */
+  .map-svg-container {
+    position: absolute;
+    right: -5%;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 55%;
+    opacity: 0.6;
+  }
+
+  /* SECTIONS */
+  section {
+    position: relative;
+    z-index: 1;
+  }
+
+  .section-inner {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 6rem 4rem;
+  }
+
+  .section-label {
+    font-size: 0.72rem;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--accent);
+    margin-bottom: 1rem;
+  }
+
+  h2 {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: clamp(1.8rem, 3.5vw, 2.8rem);
+    letter-spacing: -0.025em;
+    line-height: 1.1;
+    margin-bottom: 1.25rem;
+    color: var(--text);
+  }
+
+  h2 em { font-style: normal; color: var(--accent); }
+
+  .section-intro {
+    font-size: 1.05rem;
+    font-weight: 300;
+    color: var(--text-muted);
+    max-width: 540px;
+    line-height: 1.7;
+  }
+
+  /* ABOUT */
+  .about-section { background: var(--bg2); }
+
+  .about-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 5rem;
+    align-items: center;
+    margin-top: 4rem;
+  }
+
+  .about-text p {
+    color: var(--text-muted);
+    font-weight: 300;
+    margin-bottom: 1.25rem;
+    line-height: 1.75;
+  }
+
+  .about-text p strong { color: var(--text); font-weight: 500; }
+
+  .expertise-list {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    margin-top: 2rem;
+  }
+
+  .expertise-item {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 1rem 1.25rem;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+  }
+
+  .expertise-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 6px;
+    background: var(--accent-dim);
+    border: 1px solid var(--border-strong);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    color: var(--accent);
+    font-size: 16px;
+  }
+
+  .expertise-item-label {
+    font-size: 0.9rem;
+    font-weight: 500;
+    color: var(--text);
+  }
+  .expertise-item-sub {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+  }
+
+  /* SERVICES */
+  .services-section { background: var(--bg); }
+
+  .services-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.5px;
+    margin-top: 4rem;
+    border: 1.5px solid var(--border);
+    border-radius: 6px;
+    overflow: hidden;
+    background: var(--border);
+  }
+
+  .service-card {
+    background: var(--bg2);
+    padding: 2.5rem;
+    position: relative;
+    transition: background 0.2s;
+    cursor: default;
+  }
+  .service-card:hover { background: var(--surface); }
+
+  .service-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0;
+    width: 3px; height: 100%;
+    background: transparent;
+    transition: background 0.2s;
+  }
+  .service-card:hover::before { background: var(--accent); }
+
+  .service-num {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: 0.7rem;
+    color: var(--text-dim);
+    letter-spacing: 0.1em;
+    margin-bottom: 1.5rem;
+  }
+
+  .service-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 8px;
+    background: var(--accent-dim);
+    border: 1px solid var(--border-strong);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 1.5rem;
+    color: var(--accent);
+  }
+
+  .service-title {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 1.1rem;
+    color: var(--text);
+    margin-bottom: 0.75rem;
+  }
+
+  .service-desc {
+    font-size: 0.9rem;
+    color: var(--text-muted);
+    font-weight: 300;
+    line-height: 1.65;
+    margin-bottom: 1.5rem;
+  }
+
+  .service-features {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+  }
+  .service-features li {
+    font-size: 0.82rem;
+    color: var(--text-muted);
+    padding-left: 1rem;
+    position: relative;
+  }
+  .service-features li::before {
+    content: '–';
+    position: absolute;
+    left: 0;
+    color: var(--accent);
+  }
+
+  /* PORTFOLIO */
+  .portfolio-section { background: var(--bg3); }
+
+  .portfolio-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2rem;
+    margin-top: 4rem;
+  }
+
+  .portfolio-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    overflow: hidden;
+    transition: border-color 0.2s, transform 0.2s;
+  }
+  .portfolio-card:hover {
+    border-color: var(--border-strong);
+    transform: translateY(-3px);
+  }
+
+  .portfolio-card-map {
+    height: 220px;
+    background: var(--bg);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .portfolio-card-body {
+    padding: 1.75rem;
+  }
+
+  .portfolio-tag {
+    display: inline-block;
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--accent);
+    background: var(--accent-dim);
+    border: 1px solid var(--border);
+    padding: 0.25rem 0.6rem;
+    border-radius: 2px;
+    margin-bottom: 1rem;
+  }
+
+  .portfolio-title {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 1.1rem;
+    color: var(--text);
+    margin-bottom: 0.5rem;
+  }
+
+  .portfolio-desc {
+    font-size: 0.875rem;
+    color: var(--text-muted);
+    font-weight: 300;
+    line-height: 1.6;
+  }
+
+  .portfolio-meta {
+    display: flex;
+    gap: 1rem;
+    margin-top: 1.25rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--border);
+  }
+
+  .portfolio-meta-item {
+    font-size: 0.78rem;
+    color: var(--text-dim);
+  }
+  .portfolio-meta-item span {
+    display: block;
+    font-size: 0.82rem;
+    color: var(--text);
+    font-weight: 500;
+  }
+
+  /* PRICING */
+  .pricing-section { background: var(--bg2); }
+
+  .pricing-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.5rem;
+    margin-top: 4rem;
+  }
+
+  .pricing-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 2.5rem;
+    position: relative;
+    transition: border-color 0.2s;
+  }
+
+  .pricing-card.featured {
+    border-color: var(--accent);
+    background: linear-gradient(160deg, rgba(43,255,176,0.06) 0%, var(--surface) 60%);
+  }
+
+  .pricing-badge {
+    position: absolute;
+    top: -12px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--accent);
+    color: #08100e;
+    font-size: 0.7rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    padding: 0.3rem 0.9rem;
+    border-radius: 2px;
+  }
+
+  .pricing-plan {
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--text-muted);
+    margin-bottom: 0.75rem;
+  }
+
+  .pricing-price {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: 2.5rem;
+    color: var(--text);
+    letter-spacing: -0.03em;
+    margin-bottom: 0.25rem;
+  }
+  .pricing-price sup {
+    font-size: 1.2rem;
+    font-weight: 600;
+    vertical-align: super;
+    font-family: var(--font-body);
+  }
+
+  .pricing-period {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    margin-bottom: 2rem;
+  }
+
+  .pricing-features {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    margin-bottom: 2.5rem;
+  }
+
+  .pricing-features li {
+    font-size: 0.875rem;
+    color: var(--text-muted);
+    display: flex;
+    align-items: flex-start;
+    gap: 0.6rem;
+    font-weight: 300;
+  }
+
+  .check {
+    color: var(--accent);
+    font-size: 14px;
+    flex-shrink: 0;
+    margin-top: 3px;
+  }
+
+  /* BLOG */
+  .blog-section { background: var(--bg); }
+
+  .blog-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2rem;
+    margin-top: 4rem;
+  }
+
+  .blog-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    overflow: hidden;
+    transition: border-color 0.2s, transform 0.2s;
+    cursor: pointer;
+  }
+  .blog-card:hover {
+    border-color: var(--border-strong);
+    transform: translateY(-3px);
+  }
+
+  .blog-card-thumb {
+    height: 160px;
+    background: var(--bg);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .blog-card-body { padding: 1.5rem; }
+
+  .blog-tag {
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text-muted);
+    margin-bottom: 0.75rem;
+  }
+
+  .blog-title {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 1rem;
+    color: var(--text);
+    line-height: 1.35;
+    margin-bottom: 0.75rem;
+  }
+
+  .blog-excerpt {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    font-weight: 300;
+    line-height: 1.6;
+  }
+
+  .blog-date {
+    font-size: 0.75rem;
+    color: var(--text-dim);
+    margin-top: 1.25rem;
+  }
+
+  /* CONTACT */
+  .contact-section {
+    background: var(--bg3);
+    border-top: 1px solid var(--border);
+  }
+
+  .contact-grid {
+    display: grid;
+    grid-template-columns: 1fr 1.2fr;
+    gap: 6rem;
+    align-items: start;
+  }
+
+  .contact-info h2 { margin-bottom: 1rem; }
+  .contact-info p {
+    color: var(--text-muted);
+    font-weight: 300;
+    margin-bottom: 2rem;
+    line-height: 1.7;
+  }
+
+  .contact-detail {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .contact-detail-item {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    font-size: 0.9rem;
+    color: var(--text-muted);
+  }
+
+  .contact-icon {
+    width: 36px;
+    height: 36px;
+    background: var(--accent-dim);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    color: var(--accent);
+    font-size: 14px;
+  }
+
+  .contact-form {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 2.5rem;
+  }
+
+  .form-group {
+    margin-bottom: 1.25rem;
+  }
+
+  .form-label {
+    display: block;
+    font-size: 0.78rem;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text-muted);
+    margin-bottom: 0.5rem;
+  }
+
+  .form-input, .form-select, .form-textarea {
+    width: 100%;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    color: var(--text);
+    font-family: var(--font-body);
+    font-size: 0.9rem;
+    font-weight: 300;
+    padding: 0.75rem 1rem;
+    outline: none;
+    transition: border-color 0.2s;
+    appearance: none;
+  }
+  .form-input:focus, .form-select:focus, .form-textarea:focus {
+    border-color: var(--accent);
+  }
+
+  .form-textarea {
+    resize: vertical;
+    min-height: 120px;
+    line-height: 1.6;
+  }
+
+  .form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+  }
+
+  /* FOOTER */
+  footer {
+    background: var(--bg);
+    border-top: 1px solid var(--border);
+    padding: 3rem 4rem;
+    position: relative;
+    z-index: 1;
+  }
+
+  .footer-inner {
+    max-width: 1200px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 1rem;
+  }
+
+  .footer-logo {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: 1.1rem;
+    letter-spacing: -0.02em;
+    color: var(--text);
+  }
+  .footer-logo span { color: var(--accent); }
+
+  .footer-links {
+    display: flex;
+    gap: 2rem;
+    list-style: none;
+    flex-wrap: wrap;
+  }
+  .footer-links a {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    text-decoration: none;
+  }
+  .footer-links a:hover { color: var(--accent); }
+
+  .footer-copy {
+    font-size: 0.78rem;
+    color: var(--text-dim);
+  }
+
+  /* DIVIDER */
+  .divider {
+    width: 40px;
+    height: 2px;
+    background: var(--accent);
+    margin-bottom: 2rem;
+    border-radius: 1px;
+  }
+
+  /* API FLOW SECTION */
+  .flow-section { background: var(--bg); }
+
+  .flow-steps {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    margin-top: 4rem;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    overflow: hidden;
+  }
+
+  .flow-step {
+    display: grid;
+    grid-template-columns: 72px 1fr;
+    border-bottom: 1px solid var(--border);
+    background: var(--bg2);
+    transition: background 0.2s;
+  }
+  .flow-step:last-child { border-bottom: none; }
+  .flow-step:hover { background: var(--surface); }
+
+  .flow-step-num {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: 1.4rem;
+    color: var(--text-dim);
+    border-right: 1px solid var(--border);
+    padding: 1.5rem;
+  }
+
+  .flow-step-content {
+    padding: 1.5rem 2rem;
+  }
+
+  .flow-step-title {
+    font-weight: 500;
+    font-size: 0.95rem;
+    color: var(--text);
+    margin-bottom: 0.25rem;
+  }
+
+  .flow-step-desc {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    font-weight: 300;
+  }
+
+  .flow-step-code {
+    display: inline-block;
+    font-family: monospace;
+    font-size: 0.8rem;
+    background: var(--bg);
+    color: var(--accent);
+    padding: 0.15rem 0.5rem;
+    border-radius: 3px;
+    border: 1px solid var(--border);
+    margin-top: 0.4rem;
+  }
+
+  @media (max-width: 900px) {
+    nav { padding: 1rem 1.5rem; }
+    .nav-links { display: none; }
+    .hero { padding: 6rem 1.5rem 3rem; }
+    .map-svg-container { display: none; }
+    .section-inner { padding: 4rem 1.5rem; }
+    .about-grid, .contact-grid, .portfolio-grid { grid-template-columns: 1fr; gap: 2rem; }
+    .services-grid, .pricing-grid, .blog-grid { grid-template-columns: 1fr; }
+    .form-row { grid-template-columns: 1fr; }
+    footer { padding: 2rem 1.5rem; }
+    .footer-inner { flex-direction: column; align-items: flex-start; gap: 1.5rem; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">Terra<span>Sight</span></div>
+  <ul class="nav-links">
+    <li><a href="#about">About</a></li>
+    <li><a href="#services">Services</a></li>
+    <li><a href="#portfolio">Portfolio</a></li>
+    <li><a href="#pricing">Pricing</a></li>
+    <li><a href="#blog">Insights</a></li>
+    <li><a href="#contact" class="nav-cta">Get in Touch</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section class="hero" id="home">
+  <div class="hero-map-bg">
+    <svg viewBox="0 0 900 600" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:100%;opacity:0.3;">
+      <!-- Contour lines -->
+      <path d="M100,300 Q200,250 350,280 Q500,310 650,260 Q750,220 850,240" fill="none" stroke="#2bffb0" stroke-width="0.5" opacity="0.5"/>
+      <path d="M80,320 Q190,265 360,295 Q520,325 660,275 Q760,235 870,250" fill="none" stroke="#2bffb0" stroke-width="0.5" opacity="0.4"/>
+      <path d="M60,340 Q180,280 370,310 Q540,340 670,290 Q775,248 885,262" fill="none" stroke="#2bffb0" stroke-width="0.5" opacity="0.3"/>
+      <path d="M120,280 Q230,235 380,265 Q480,295 640,245 Q740,205 840,225" fill="none" stroke="#2bffb0" stroke-width="0.5" opacity="0.4"/>
+      <path d="M140,260 Q250,220 400,245 Q470,275 620,235 Q730,198 830,215" fill="none" stroke="#2bffb0" stroke-width="0.5" opacity="0.3"/>
+      <path d="M50,360 Q170,300 380,330 Q560,355 690,305 Q800,262 900,278" fill="none" stroke="#2bffb0" stroke-width="0.5" opacity="0.2"/>
+      <!-- Elevation marks -->
+      <circle cx="280" cy="268" r="2" fill="#2bffb0" opacity="0.8"/>
+      <circle cx="520" cy="295" r="1.5" fill="#2bffb0" opacity="0.6"/>
+      <circle cx="680" cy="252" r="2" fill="#2bffb0" opacity="0.8"/>
+      <circle cx="420" cy="275" r="1.5" fill="#2bffb0" opacity="0.5"/>
+      <!-- Risk zones -->
+      <ellipse cx="340" cy="360" rx="80" ry="40" fill="rgba(255,88,88,0.08)" stroke="#ff5c5c" stroke-width="0.5" opacity="0.6"/>
+      <ellipse cx="560" cy="330" rx="60" ry="30" fill="rgba(255,184,48,0.08)" stroke="#ffb830" stroke-width="0.5" opacity="0.5"/>
+      <ellipse cx="680" cy="380" rx="50" ry="25" fill="rgba(255,88,88,0.1)" stroke="#ff5c5c" stroke-width="0.5" opacity="0.6"/>
+      <!-- Grid dots -->
+      <g opacity="0.2">
+        <circle cx="150" cy="200" r="1" fill="#2bffb0"/>
+        <circle cx="210" cy="200" r="1" fill="#2bffb0"/>
+        <circle cx="270" cy="200" r="1" fill="#2bffb0"/>
+        <circle cx="330" cy="200" r="1" fill="#2bffb0"/>
+        <circle cx="390" cy="200" r="1" fill="#2bffb0"/>
+        <circle cx="450" cy="200" r="1" fill="#2bffb0"/>
+        <circle cx="510" cy="200" r="1" fill="#2bffb0"/>
+        <circle cx="570" cy="200" r="1" fill="#2bffb0"/>
+        <circle cx="630" cy="200" r="1" fill="#2bffb0"/>
+        <circle cx="690" cy="200" r="1" fill="#2bffb0"/>
+        <circle cx="750" cy="200" r="1" fill="#2bffb0"/>
+        <circle cx="810" cy="200" r="1" fill="#2bffb0"/>
+        <circle cx="150" cy="400" r="1" fill="#2bffb0"/>
+        <circle cx="210" cy="400" r="1" fill="#2bffb0"/>
+        <circle cx="270" cy="400" r="1" fill="#2bffb0"/>
+        <circle cx="330" cy="400" r="1" fill="#2bffb0"/>
+        <circle cx="390" cy="400" r="1" fill="#2bffb0"/>
+        <circle cx="450" cy="400" r="1" fill="#2bffb0"/>
+        <circle cx="510" cy="400" r="1" fill="#2bffb0"/>
+        <circle cx="570" cy="400" r="1" fill="#2bffb0"/>
+        <circle cx="630" cy="400" r="1" fill="#2bffb0"/>
+        <circle cx="690" cy="400" r="1" fill="#2bffb0"/>
+        <circle cx="750" cy="400" r="1" fill="#2bffb0"/>
+        <circle cx="810" cy="400" r="1" fill="#2bffb0"/>
+      </g>
+      <!-- Crosshair target -->
+      <g transform="translate(480,310)">
+        <circle cx="0" cy="0" r="18" fill="none" stroke="#2bffb0" stroke-width="1" opacity="0.7"/>
+        <circle cx="0" cy="0" r="6" fill="none" stroke="#2bffb0" stroke-width="1" opacity="0.9"/>
+        <circle cx="0" cy="0" r="2" fill="#2bffb0" opacity="1"/>
+        <line x1="-25" y1="0" x2="-20" y2="0" stroke="#2bffb0" stroke-width="0.8" opacity="0.7"/>
+        <line x1="20" y1="0" x2="25" y2="0" stroke="#2bffb0" stroke-width="0.8" opacity="0.7"/>
+        <line x1="0" y1="-25" x2="0" y2="-20" stroke="#2bffb0" stroke-width="0.8" opacity="0.7"/>
+        <line x1="0" y1="20" x2="0" y2="25" stroke="#2bffb0" stroke-width="0.8" opacity="0.7"/>
+        <text x="22" y="-10" fill="#2bffb0" font-size="8" font-family="monospace" opacity="0.9">RISK: HIGH</text>
+        <text x="22" y="0" fill="#2bffb0" font-size="8" font-family="monospace" opacity="0.7">5.68°N 0.21°W</text>
+      </g>
+      <!-- River path (Volta) -->
+      <path d="M700,100 Q680,150 660,200 Q630,270 600,320 Q570,370 550,420 Q530,470 510,520" fill="none" stroke="#4dc3ff" stroke-width="2" opacity="0.4"/>
+      <path d="M700,100 Q680,150 660,200 Q630,270 600,320 Q570,370 550,420 Q530,470 510,520" fill="none" stroke="#4dc3ff" stroke-width="6" opacity="0.08"/>
+      <!-- Legend -->
+      <rect x="740" y="420" width="120" height="100" rx="3" fill="rgba(8,16,14,0.8)" stroke="#2bffb0" stroke-width="0.5" opacity="0.7"/>
+      <text x="752" y="438" fill="#2bffb0" font-size="8" font-family="monospace" opacity="0.9">RISK ANALYSIS</text>
+      <rect x="752" y="448" width="12" height="8" rx="1" fill="rgba(255,88,88,0.4)" stroke="#ff5c5c" stroke-width="0.5"/>
+      <text x="770" y="456" fill="#9a8" font-size="8" font-family="monospace">HIGH RISK</text>
+      <rect x="752" y="464" width="12" height="8" rx="1" fill="rgba(255,184,48,0.4)" stroke="#ffb830" stroke-width="0.5"/>
+      <text x="770" y="472" fill="#9a8" font-size="8" font-family="monospace">MODERATE</text>
+      <rect x="752" y="480" width="12" height="8" rx="1" fill="rgba(43,255,176,0.2)" stroke="#2bffb0" stroke-width="0.5"/>
+      <text x="770" y="488" fill="#9a8" font-size="8" font-family="monospace">LOW RISK</text>
+      <line x1="752" y1="498" x2="858" y2="498" stroke="#2bffb0" stroke-width="0.3" opacity="0.4"/>
+      <text x="752" y="510" fill="#4a6658" font-size="7" font-family="monospace">WGS84 · EPSG:4326</text>
+    </svg>
+  </div>
+
+  <div class="hero-content">
+    <div class="hero-tag">Geospatial Intelligence Platform</div>
+    <h1>Climate Risk<br/>Intelligence for<br/><em>Real Estate</em></h1>
+    <p class="hero-sub">We translate complex geospatial and satellite data into actionable property risk insights — helping investors, developers, and insurers make smarter decisions.</p>
+    <div class="hero-actions">
+      <a href="#contact" class="btn-primary">Start a Project</a>
+      <a href="#portfolio" class="btn-secondary">View Our Work</a>
+    </div>
+
+    <div class="hero-stats">
+      <div>
+        <div class="hero-stat-num">98%</div>
+        <div class="hero-stat-label">Accuracy Rate</div>
+      </div>
+      <div>
+        <div class="hero-stat-num">40+</div>
+        <div class="hero-stat-label">Projects Delivered</div>
+      </div>
+      <div>
+        <div class="hero-stat-num">12+</div>
+        <div class="hero-stat-label">Countries Covered</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section class="about-section" id="about">
+  <div class="section-inner">
+    <div class="section-label">About TerraSight</div>
+    <div class="divider"></div>
+    <div class="about-grid">
+      <div class="about-text">
+        <h2>Geospatial expertise<br/>meets <em>real-world impact</em></h2>
+        <p>TerraSight is a geospatial intelligence firm specializing in climate risk analysis for the real estate, insurance, and infrastructure sectors. We combine deep technical expertise with a passion for making spatial data accessible and actionable.</p>
+        <p>Our team brings together geographers, computer scientists, and real estate specialists — a rare combination that lets us bridge the gap between <strong>raw satellite data</strong> and the decisions that matter to your business.</p>
+        <p>From flood risk mapping to land suitability analysis, we build tools and reports that give our clients a measurable edge in an increasingly climate-uncertain world.</p>
+        <a href="#contact" class="btn-primary" style="margin-top:1rem;">Work with Us</a>
+      </div>
+      <div>
+        <div class="expertise-list">
+          <div class="expertise-item">
+            <div class="expertise-icon">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+            </div>
+            <div>
+              <div class="expertise-item-label">Google Earth Engine & Remote Sensing</div>
+              <div class="expertise-item-sub">NDVI, NDWI, SAR-based flood detection</div>
+            </div>
+          </div>
+          <div class="expertise-item">
+            <div class="expertise-icon">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18"/></svg>
+            </div>
+            <div>
+              <div class="expertise-item-label">GIS & Spatial Analysis</div>
+              <div class="expertise-item-sub">PostGIS, QGIS, Python (GeoPandas, Rasterio)</div>
+            </div>
+          </div>
+          <div class="expertise-item">
+            <div class="expertise-icon">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+            </div>
+            <div>
+              <div class="expertise-item-label">Climate Risk Modelling</div>
+              <div class="expertise-item-sub">Flood, drought, landslide probability mapping</div>
+            </div>
+          </div>
+          <div class="expertise-item">
+            <div class="expertise-icon">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M18 20V10M12 20V4M6 20v-6"/></svg>
+            </div>
+            <div>
+              <div class="expertise-item-label">Real Estate & Land Intelligence</div>
+              <div class="expertise-item-sub">Portfolio risk screening, site suitability analysis</div>
+            </div>
+          </div>
+          <div class="expertise-item">
+            <div class="expertise-icon">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+            </div>
+            <div>
+              <div class="expertise-item-label">Web GIS & API Development</div>
+              <div class="expertise-item-sub">Mapbox GL JS, Django REST, PostGIS backends</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SERVICES -->
+<section class="services-section" id="services">
+  <div class="section-inner">
+    <div class="section-label">What We Offer</div>
+    <div class="divider"></div>
+    <h2>Our <em>Services</em></h2>
+    <p class="section-intro">From bespoke consulting engagements to self-serve SaaS products — we meet you at whatever stage your data journey is at.</p>
+
+    <div class="services-grid">
+      <div class="service-card">
+        <div class="service-num">01</div>
+        <div class="service-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+        </div>
+        <div class="service-title">Property Risk Reports</div>
+        <div class="service-desc">Comprehensive flood, climate, and hazard risk assessments for individual properties or entire portfolios.</div>
+        <ul class="service-features">
+          <li>Flood inundation probability mapping</li>
+          <li>Historical hazard event overlay</li>
+          <li>Forward-looking climate scenario analysis</li>
+          <li>PDF report with executive summary</li>
+        </ul>
+      </div>
+      <div class="service-card">
+        <div class="service-num">02</div>
+        <div class="service-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>
+        </div>
+        <div class="service-title">Portfolio Dashboards</div>
+        <div class="service-desc">Interactive web dashboards that give your team a live, spatial view of risk across your entire asset portfolio.</div>
+        <ul class="service-features">
+          <li>Interactive Mapbox GL JS interface</li>
+          <li>Real-time risk score updates</li>
+          <li>Asset comparison and filtering</li>
+          <li>Custom KPIs and export tools</li>
+        </ul>
+      </div>
+      <div class="service-card">
+        <div class="service-num">03</div>
+        <div class="service-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        </div>
+        <div class="service-title">Land Suitability Analysis</div>
+        <div class="service-desc">Multi-criteria geospatial analysis to identify optimal sites for development, agriculture, or infrastructure.</div>
+        <ul class="service-features">
+          <li>Topography and slope analysis</li>
+          <li>Soil type and land cover classification</li>
+          <li>Proximity and accessibility scoring</li>
+          <li>Weighted suitability index maps</li>
+        </ul>
+      </div>
+      <div class="service-card">
+        <div class="service-num">04</div>
+        <div class="service-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M18 3a3 3 0 0 0-3 3l-7 3.5a3 3 0 0 0-5 1.5 3 3 0 0 0 5 1.5L15 16a3 3 0 1 0 3-3z"/></svg>
+        </div>
+        <div class="service-title">Custom API Access</div>
+        <div class="service-desc">Integrate our risk scoring engine directly into your platforms via a documented, scalable REST API.</div>
+        <ul class="service-features">
+          <li>Coordinate-based risk lookup endpoint</li>
+          <li>Batch property screening</li>
+          <li>Webhook support for automated workflows</li>
+          <li>JSON responses with full metadata</li>
+        </ul>
+      </div>
+      <div class="service-card">
+        <div class="service-num">05</div>
+        <div class="service-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10"/></svg>
+        </div>
+        <div class="service-title">Satellite Imagery Analysis</div>
+        <div class="service-desc">Change detection, vegetation health monitoring, and feature extraction from multispectral satellite data.</div>
+        <ul class="service-features">
+          <li>Google Earth Engine pipeline builds</li>
+          <li>NDVI, NDWI, NDBI indices</li>
+          <li>Time-series change analysis</li>
+          <li>Cloud-masked composites</li>
+        </ul>
+      </div>
+      <div class="service-card">
+        <div class="service-num">06</div>
+        <div class="service-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+        </div>
+        <div class="service-title">GIS Training & Workshops</div>
+        <div class="service-desc">Hands-on training for your team in QGIS, Google Earth Engine, and web GIS development best practices.</div>
+        <ul class="service-features">
+          <li>Half-day and full-day formats</li>
+          <li>Remote or on-site delivery</li>
+          <li>Custom curriculum for your use case</li>
+          <li>Post-workshop support resources</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PORTFOLIO -->
+<section class="portfolio-section" id="portfolio">
+  <div class="section-inner">
+    <div class="section-label">Case Studies</div>
+    <div class="divider"></div>
+    <h2>Our <em>Portfolio</em></h2>
+    <p class="section-intro">Real projects. Real impact. Here's how we've applied geospatial intelligence to solve complex spatial problems.</p>
+
+    <div class="portfolio-grid">
+      <div class="portfolio-card">
+        <div class="portfolio-card-map">
+          <svg viewBox="0 0 500 220" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:100%;">
+            <rect width="500" height="220" fill="#0d1a16"/>
+            <path d="M200,40 Q210,80 205,120 Q200,160 210,200" fill="none" stroke="#4dc3ff" stroke-width="3" opacity="0.6"/>
+            <path d="M200,40 Q210,80 205,120 Q200,160 210,200" fill="none" stroke="#4dc3ff" stroke-width="10" opacity="0.1"/>
+            <ellipse cx="180" cy="140" rx="70" ry="35" fill="rgba(255,88,88,0.2)" stroke="#ff5c5c" stroke-width="1"/>
+            <ellipse cx="220" cy="100" rx="45" ry="25" fill="rgba(255,184,48,0.15)" stroke="#ffb830" stroke-width="0.8"/>
+            <ellipse cx="250" cy="160" rx="35" ry="20" fill="rgba(255,88,88,0.15)" stroke="#ff5c5c" stroke-width="0.8"/>
+            <path d="M50,60 Q150,55 250,65 Q350,75 450,60" fill="none" stroke="#2bffb0" stroke-width="0.4" opacity="0.5"/>
+            <path d="M50,80 Q150,75 250,85 Q350,95 450,80" fill="none" stroke="#2bffb0" stroke-width="0.4" opacity="0.4"/>
+            <path d="M50,100 Q150,95 250,105 Q350,115 450,100" fill="none" stroke="#2bffb0" stroke-width="0.4" opacity="0.3"/>
+            <text x="350" y="130" fill="#ff5c5c" font-size="9" font-family="monospace" opacity="0.8">HIGH FLOOD</text>
+            <text x="350" y="142" fill="#ff5c5c" font-size="9" font-family="monospace" opacity="0.8">RISK ZONE</text>
+            <circle cx="185" cy="140" r="3" fill="#ff5c5c"/>
+            <text x="310" y="170" fill="#4a6658" font-size="7" font-family="monospace">Volta Basin, Ghana</text>
+          </svg>
+        </div>
+        <div class="portfolio-card-body">
+          <div class="portfolio-tag">Flood Risk Mapping</div>
+          <div class="portfolio-title">Volta River Basin Flood Risk Assessment</div>
+          <div class="portfolio-desc">Developed a high-resolution flood inundation probability map for the Volta Basin using Sentinel-1 SAR imagery and Google Earth Engine. Identified vulnerable communities and agricultural zones ahead of the 2023 wet season.</div>
+          <div class="portfolio-meta">
+            <div class="portfolio-meta-item">Region <span>Ghana, West Africa</span></div>
+            <div class="portfolio-meta-item">Data <span>Sentinel-1 SAR</span></div>
+            <div class="portfolio-meta-item">Tool <span>Earth Engine</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="portfolio-card">
+        <div class="portfolio-card-map">
+          <svg viewBox="0 0 500 220" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:100%;">
+            <rect width="500" height="220" fill="#0d1a16"/>
+            <rect x="60" y="40" width="380" height="140" rx="4" fill="none" stroke="#2bffb0" stroke-width="0.4" opacity="0.3"/>
+            <rect x="60" y="40" width="95" height="35" fill="rgba(43,255,176,0.35)" stroke="#2bffb0" stroke-width="0.5"/>
+            <rect x="155" y="40" width="95" height="35" fill="rgba(43,255,176,0.22)" stroke="#2bffb0" stroke-width="0.5"/>
+            <rect x="250" y="40" width="95" height="35" fill="rgba(255,184,48,0.2)" stroke="#ffb830" stroke-width="0.5"/>
+            <rect x="345" y="40" width="95" height="35" fill="rgba(255,88,88,0.2)" stroke="#ff5c5c" stroke-width="0.5"/>
+            <rect x="60" y="75" width="95" height="35" fill="rgba(43,255,176,0.22)" stroke="#2bffb0" stroke-width="0.5"/>
+            <rect x="155" y="75" width="95" height="35" fill="rgba(43,255,176,0.35)" stroke="#2bffb0" stroke-width="0.5"/>
+            <rect x="250" y="75" width="95" height="35" fill="rgba(43,255,176,0.15)" stroke="#2bffb0" stroke-width="0.5"/>
+            <rect x="345" y="75" width="95" height="35" fill="rgba(255,184,48,0.15)" stroke="#ffb830" stroke-width="0.5"/>
+            <rect x="60" y="110" width="95" height="35" fill="rgba(255,184,48,0.12)" stroke="#ffb830" stroke-width="0.5"/>
+            <rect x="155" y="110" width="95" height="35" fill="rgba(43,255,176,0.18)" stroke="#2bffb0" stroke-width="0.5"/>
+            <rect x="250" y="110" width="95" height="35" fill="rgba(43,255,176,0.3)" stroke="#2bffb0" stroke-width="0.5"/>
+            <rect x="345" y="110" width="95" height="35" fill="rgba(43,255,176,0.1)" stroke="#2bffb0" stroke-width="0.5"/>
+            <rect x="60" y="145" width="95" height="35" fill="rgba(255,88,88,0.12)" stroke="#ff5c5c" stroke-width="0.5"/>
+            <rect x="155" y="145" width="95" height="35" fill="rgba(255,184,48,0.18)" stroke="#ffb830" stroke-width="0.5"/>
+            <rect x="250" y="145" width="95" height="35" fill="rgba(43,255,176,0.22)" stroke="#2bffb0" stroke-width="0.5"/>
+            <rect x="345" y="145" width="95" height="35" fill="rgba(43,255,176,0.3)" stroke="#2bffb0" stroke-width="0.5"/>
+            <text x="350" y="196" fill="#4a6658" font-size="7" font-family="monospace">Land Suitability Grid</text>
+          </svg>
+        </div>
+        <div class="portfolio-card-body">
+          <div class="portfolio-tag">Land Suitability</div>
+          <div class="portfolio-title">Agricultural Land Suitability Mapping — Northern Region</div>
+          <div class="portfolio-desc">Multi-criteria GIS analysis combining soil quality, rainfall patterns, slope gradient, and market access to produce a weighted suitability index for smallholder farming investment decisions.</div>
+          <div class="portfolio-meta">
+            <div class="portfolio-meta-item">Region <span>Northern Ghana</span></div>
+            <div class="portfolio-meta-item">Data <span>SRTM, CHIRPS</span></div>
+            <div class="portfolio-meta-item">Tool <span>QGIS + Python</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="portfolio-card">
+        <div class="portfolio-card-map">
+          <svg viewBox="0 0 500 220" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:100%;">
+            <rect width="500" height="220" fill="#0d1a16"/>
+            <polyline points="50,180 100,140 150,155 200,90 250,110 300,60 350,80 400,45 450,65" fill="none" stroke="#2bffb0" stroke-width="2" opacity="0.8"/>
+            <polygon points="50,180 100,140 150,155 200,90 250,110 300,60 350,80 400,45 450,65 450,180" fill="rgba(43,255,176,0.07)" stroke="none"/>
+            <polyline points="50,180 100,165 150,175 200,150 250,162 300,140 350,155 400,135 450,148" fill="none" stroke="#ffb830" stroke-width="1.5" opacity="0.6"/>
+            <circle cx="300" cy="60" r="5" fill="#2bffb0"/>
+            <line x1="300" y1="60" x2="340" y2="40" stroke="#2bffb0" stroke-width="0.8" opacity="0.7"/>
+            <text x="345" y="38" fill="#2bffb0" font-size="9" font-family="monospace">Peak NDVI</text>
+            <text x="350" y="196" fill="#4a6658" font-size="7" font-family="monospace">NDVI Time-Series 2022–2024</text>
+          </svg>
+        </div>
+        <div class="portfolio-card-body">
+          <div class="portfolio-tag">Vegetation Monitoring</div>
+          <div class="portfolio-title">Greenery Loss Detection — Urban Expansion Study</div>
+          <div class="portfolio-desc">Time-series NDVI analysis using Landsat 8 imagery to quantify vegetation loss attributed to urban sprawl across a 5-year period, supporting an environmental impact assessment.</div>
+          <div class="portfolio-meta">
+            <div class="portfolio-meta-item">Region <span>Greater Accra</span></div>
+            <div class="portfolio-meta-item">Data <span>Landsat 8</span></div>
+            <div class="portfolio-meta-item">Tool <span>Earth Engine</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="portfolio-card">
+        <div class="portfolio-card-map">
+          <svg viewBox="0 0 500 220" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:100%;">
+            <rect width="500" height="220" fill="#0d1a16"/>
+            <rect x="60" y="30" width="380" height="160" rx="6" fill="rgba(13,26,22,0.8)" stroke="#2bffb0" stroke-width="0.5" opacity="0.4"/>
+            <rect x="75" y="45" width="165" height="35" rx="3" fill="rgba(43,255,176,0.05)" stroke="#2bffb0" stroke-width="0.5"/>
+            <text x="88" y="59" fill="#7a9e8c" font-size="8" font-family="monospace">RISK SCORE</text>
+            <text x="88" y="74" fill="#2bffb0" font-size="16" font-family="monospace" font-weight="bold">87 / 100</text>
+            <rect x="250" y="45" width="175" height="35" rx="3" fill="rgba(255,88,88,0.05)" stroke="#ff5c5c" stroke-width="0.5"/>
+            <text x="263" y="59" fill="#7a9e8c" font-size="8" font-family="monospace">FLOOD RISK</text>
+            <text x="263" y="74" fill="#ff5c5c" font-size="14" font-family="monospace" font-weight="bold">HIGH</text>
+            <rect x="75" y="92" width="350" height="4" rx="2" fill="rgba(255,255,255,0.06)"/>
+            <rect x="75" y="92" width="305" height="4" rx="2" fill="#ff5c5c" opacity="0.7"/>
+            <text x="75" y="112" fill="#4a6658" font-size="7" font-family="monospace">FLOOD EXPOSURE  87%</text>
+            <rect x="75" y="118" width="350" height="4" rx="2" fill="rgba(255,255,255,0.06)"/>
+            <rect x="75" y="118" width="200" height="4" rx="2" fill="#ffb830" opacity="0.7"/>
+            <text x="75" y="138" fill="#4a6658" font-size="7" font-family="monospace">DROUGHT RISK     57%</text>
+            <rect x="75" y="144" width="350" height="4" rx="2" fill="rgba(255,255,255,0.06)"/>
+            <rect x="75" y="144" width="100" height="4" rx="2" fill="#2bffb0" opacity="0.7"/>
+            <text x="75" y="164" fill="#4a6658" font-size="7" font-family="monospace">LANDSLIDE RISK   29%</text>
+            <text x="350" y="196" fill="#4a6658" font-size="7" font-family="monospace">Property Dashboard UI</text>
+          </svg>
+        </div>
+        <div class="portfolio-card-body">
+          <div class="portfolio-tag">Web Platform</div>
+          <div class="portfolio-title">Real Estate Risk Screening Platform (MVP)</div>
+          <div class="portfolio-desc">End-to-end web application allowing property investors to query climate risk scores for any location in West Africa. Built with React, Django REST, Mapbox GL JS, and a PostGIS backend.</div>
+          <div class="portfolio-meta">
+            <div class="portfolio-meta-item">Stack <span>React + Django</span></div>
+            <div class="portfolio-meta-item">Maps <span>Mapbox GL JS</span></div>
+            <div class="portfolio-meta-item">DB <span>PostGIS</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- API FLOW -->
+<section class="flow-section" id="how-it-works">
+  <div class="section-inner">
+    <div class="section-label">How It Works</div>
+    <div class="divider"></div>
+    <h2>From Property to <em>Risk Score</em></h2>
+    <p class="section-intro">Our platform processes a location query and delivers a structured risk assessment in milliseconds.</p>
+
+    <div class="flow-steps">
+      <div class="flow-step">
+        <div class="flow-step-num">01</div>
+        <div class="flow-step-content">
+          <div class="flow-step-title">User selects a property on the map</div>
+          <div class="flow-step-desc">Your team clicks on a property in our Mapbox GL JS interface or enters an address — our geocoder converts it to coordinates instantly.</div>
+        </div>
+      </div>
+      <div class="flow-step">
+        <div class="flow-step-num">02</div>
+        <div class="flow-step-content">
+          <div class="flow-step-title">Frontend sends coordinates to the API</div>
+          <div class="flow-step-desc">A request is dispatched to our backend with lat/lon data.</div>
+          <div class="flow-step-code">POST /api/risk/ → { lat: 5.68, lon: -0.21 }</div>
+        </div>
+      </div>
+      <div class="flow-step">
+        <div class="flow-step-num">03</div>
+        <div class="flow-step-content">
+          <div class="flow-step-title">PostGIS performs a spatial query</div>
+          <div class="flow-step-desc">Our Django backend queries pre-processed flood risk rasters, DEM data, and historical hazard layers stored in PostGIS using an efficient spatial lookup.</div>
+        </div>
+      </div>
+      <div class="flow-step">
+        <div class="flow-step-num">04</div>
+        <div class="flow-step-content">
+          <div class="flow-step-title">Risk score is calculated and returned</div>
+          <div class="flow-step-desc">A composite risk score is computed from multiple hazard layers, with a category and recommendation returned as structured JSON.</div>
+          <div class="flow-step-code">{ "risk_score": 0.87, "category": "High", "recommendation": "Further due diligence recommended." }</div>
+        </div>
+      </div>
+      <div class="flow-step">
+        <div class="flow-step-num">05</div>
+        <div class="flow-step-content">
+          <div class="flow-step-title">Map and dashboard update in real time</div>
+          <div class="flow-step-desc">The frontend renders a risk popup on the map, updates the dashboard panels, and optionally triggers a detailed PDF report via Stripe payment.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PRICING -->
+<section class="pricing-section" id="pricing">
+  <div class="section-inner">
+    <div class="section-label">Pricing</div>
+    <div class="divider"></div>
+    <h2>Transparent <em>Pricing</em></h2>
+    <p class="section-intro">Start for free. Scale as you grow. No hidden fees.</p>
+
+    <div class="pricing-grid">
+      <div class="pricing-card">
+        <div class="pricing-plan">Starter</div>
+        <div class="pricing-price">Free</div>
+        <div class="pricing-period">Get started at no cost</div>
+        <ul class="pricing-features">
+          <li><span class="check">✓</span> 10 risk score lookups / month</li>
+          <li><span class="check">✓</span> Basic map interface</li>
+          <li><span class="check">✓</span> Low / Medium / High risk flag</li>
+          <li><span class="check">✓</span> Email support</li>
+        </ul>
+        <a href="#contact" class="btn-secondary" style="display:block;text-align:center;">Get Started</a>
+      </div>
+
+      <div class="pricing-card featured">
+        <div class="pricing-badge">Most Popular</div>
+        <div class="pricing-plan">Pro</div>
+        <div class="pricing-price"><sup>$</sup>20</div>
+        <div class="pricing-period">per month, billed monthly</div>
+        <ul class="pricing-features">
+          <li><span class="check">✓</span> Unlimited risk lookups</li>
+          <li><span class="check">✓</span> Detailed PDF reports (up to 10)</li>
+          <li><span class="check">✓</span> Portfolio monitoring dashboard</li>
+          <li><span class="check">✓</span> API access (1,000 calls/mo)</li>
+          <li><span class="check">✓</span> Priority support</li>
+          <li><span class="check">✓</span> Export to CSV / GeoJSON</li>
+        </ul>
+        <a href="#contact" class="btn-primary" style="display:block;text-align:center;">Start Free Trial</a>
+      </div>
+
+      <div class="pricing-card">
+        <div class="pricing-plan">Enterprise</div>
+        <div class="pricing-price" style="font-size:2rem;">Custom</div>
+        <div class="pricing-period">Tailored to your portfolio size</div>
+        <ul class="pricing-features">
+          <li><span class="check">✓</span> Unlimited everything</li>
+          <li><span class="check">✓</span> Custom model training</li>
+          <li><span class="check">✓</span> Bulk API access</li>
+          <li><span class="check">✓</span> White-label dashboard</li>
+          <li><span class="check">✓</span> Dedicated GIS analyst</li>
+          <li><span class="check">✓</span> SLA & dedicated support</li>
+        </ul>
+        <a href="#contact" class="btn-secondary" style="display:block;text-align:center;">Contact Sales</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- BLOG -->
+<section class="blog-section" id="blog">
+  <div class="section-inner">
+    <div class="section-label">Insights</div>
+    <div class="divider"></div>
+    <h2>From Our <em>Blog</em></h2>
+    <p class="section-intro">Technical deep-dives, case study write-ups, and geospatial perspectives from our team.</p>
+
+    <div class="blog-grid">
+      <div class="blog-card">
+        <div class="blog-card-thumb">
+          <svg viewBox="0 0 400 160" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:100%;">
+            <rect width="400" height="160" fill="#0d1a16"/>
+            <path d="M0,80 Q50,40 100,60 Q150,80 200,50 Q250,20 300,40 Q350,60 400,30" fill="none" stroke="#4dc3ff" stroke-width="1.5" opacity="0.7"/>
+            <path d="M0,100 Q50,60 100,80 Q150,100 200,70 Q250,40 300,60 Q350,80 400,50" fill="none" stroke="#4dc3ff" stroke-width="1" opacity="0.4"/>
+            <ellipse cx="120" cy="110" rx="60" ry="28" fill="rgba(255,88,88,0.18)" stroke="#ff5c5c" stroke-width="0.8"/>
+            <ellipse cx="280" cy="90" rx="40" ry="22" fill="rgba(255,184,48,0.15)" stroke="#ffb830" stroke-width="0.8"/>
+          </svg>
+        </div>
+        <div class="blog-card-body">
+          <div class="blog-tag">Flood Risk · Analysis</div>
+          <div class="blog-title">How Flood Risk Affects Property Valuations in West Africa</div>
+          <div class="blog-excerpt">A data-driven look at the correlation between flood probability scores and real estate transaction values across Ghana's coastal cities.</div>
+          <div class="blog-date">March 15, 2025</div>
+        </div>
+      </div>
+
+      <div class="blog-card">
+        <div class="blog-card-thumb">
+          <svg viewBox="0 0 400 160" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:100%;">
+            <rect width="400" height="160" fill="#0d1a16"/>
+            <rect x="30" y="30" width="340" height="100" fill="none" stroke="#2bffb0" stroke-width="0.3" opacity="0.3"/>
+            <rect x="30" y="30" width="85" height="25" fill="rgba(43,255,176,0.4)" stroke="#2bffb0" stroke-width="0.5"/>
+            <rect x="115" y="30" width="85" height="25" fill="rgba(43,255,176,0.25)" stroke="#2bffb0" stroke-width="0.5"/>
+            <rect x="200" y="30" width="85" height="25" fill="rgba(255,184,48,0.2)" stroke="#ffb830" stroke-width="0.5"/>
+            <rect x="285" y="30" width="85" height="25" fill="rgba(255,88,88,0.2)" stroke="#ff5c5c" stroke-width="0.5"/>
+            <rect x="30" y="55" width="85" height="25" fill="rgba(43,255,176,0.15)" stroke="#2bffb0" stroke-width="0.5"/>
+            <rect x="115" y="55" width="85" height="25" fill="rgba(43,255,176,0.3)" stroke="#2bffb0" stroke-width="0.5"/>
+            <rect x="200" y="55" width="85" height="25" fill="rgba(43,255,176,0.15)" stroke="#2bffb0" stroke-width="0.5"/>
+            <rect x="285" y="55" width="85" height="25" fill="rgba(255,184,48,0.12)" stroke="#ffb830" stroke-width="0.5"/>
+            <rect x="30" y="80" width="85" height="25" fill="rgba(255,88,88,0.15)" stroke="#ff5c5c" stroke-width="0.5"/>
+            <rect x="115" y="80" width="85" height="25" fill="rgba(255,184,48,0.12)" stroke="#ffb830" stroke-width="0.5"/>
+            <rect x="200" y="80" width="85" height="25" fill="rgba(43,255,176,0.35)" stroke="#2bffb0" stroke-width="0.5"/>
+            <rect x="285" y="80" width="85" height="25" fill="rgba(43,255,176,0.25)" stroke="#2bffb0" stroke-width="0.5"/>
+            <rect x="30" y="105" width="85" height="25" fill="rgba(43,255,176,0.2)" stroke="#2bffb0" stroke-width="0.5"/>
+            <rect x="115" y="105" width="85" height="25" fill="rgba(43,255,176,0.4)" stroke="#2bffb0" stroke-width="0.5"/>
+            <rect x="200" y="105" width="85" height="25" fill="rgba(255,184,48,0.15)" stroke="#ffb830" stroke-width="0.5"/>
+            <rect x="285" y="105" width="85" height="25" fill="rgba(43,255,176,0.1)" stroke="#2bffb0" stroke-width="0.5"/>
+          </svg>
+        </div>
+        <div class="blog-card-body">
+          <div class="blog-tag">Tutorial · Earth Engine</div>
+          <div class="blog-title">Building a Land Suitability Map in Google Earth Engine: A Step-by-Step Guide</div>
+          <div class="blog-excerpt">Walk through our exact workflow for multi-criteria evaluation using weighted overlay analysis on Earth Engine's JavaScript API.</div>
+          <div class="blog-date">February 2, 2025</div>
+        </div>
+      </div>
+
+      <div class="blog-card">
+        <div class="blog-card-thumb">
+          <svg viewBox="0 0 400 160" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:100%;">
+            <rect width="400" height="160" fill="#0d1a16"/>
+            <polyline points="30,130 80,90 130,100 180,55 230,75 280,30 330,50 380,25" fill="none" stroke="#2bffb0" stroke-width="2" opacity="0.9"/>
+            <polygon points="30,130 80,90 130,100 180,55 230,75 280,30 330,50 380,25 380,130" fill="rgba(43,255,176,0.06)"/>
+            <polyline points="30,130 80,115 130,120 180,105 230,118 280,95 330,110 380,90" fill="none" stroke="#4dc3ff" stroke-width="1.2" opacity="0.5"/>
+            <circle cx="280" cy="30" r="4" fill="#2bffb0"/>
+            <text x="285" y="27" fill="#2bffb0" font-size="8" font-family="monospace">2024 Peak</text>
+          </svg>
+        </div>
+        <div class="blog-card-body">
+          <div class="blog-tag">Research · Climate</div>
+          <div class="blog-title">NDVI as a Proxy for Urban Heat Island Intensity: Evidence from Accra</div>
+          <div class="blog-excerpt">We examine three years of Landsat 8 data to quantify the relationship between vegetation cover and land surface temperature in rapidly urbanising districts.</div>
+          <div class="blog-date">January 20, 2025</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section class="contact-section" id="contact">
+  <div class="section-inner">
+    <div class="section-label">Get in Touch</div>
+    <div class="divider"></div>
+    <div class="contact-grid">
+      <div class="contact-info">
+        <h2>Start a <em>Project</em></h2>
+        <p>Whether you have a specific dataset in mind, a problem to solve, or just want to explore what's possible with geospatial intelligence — we'd love to hear from you.</p>
+        <div class="contact-detail">
+          <div class="contact-detail-item">
+            <div class="contact-icon">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+            </div>
+            Accra, Ghana
+          </div>
+          <div class="contact-detail-item">
+            <div class="contact-icon">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+            </div>
+            hello@terrasight.io
+          </div>
+          <div class="contact-detail-item">
+            <div class="contact-icon">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+            </div>
+            Response within 24 hours
+          </div>
+        </div>
+      </div>
+
+      <div class="contact-form">
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">First Name</label>
+            <input class="form-input" type="text" placeholder="Kwame" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Last Name</label>
+            <input class="form-input" type="text" placeholder="Mensah" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Email</label>
+          <input class="form-input" type="email" placeholder="you@company.com" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Organisation</label>
+          <input class="form-input" type="text" placeholder="Your company or institution" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Service Interest</label>
+          <select class="form-select">
+            <option value="" disabled selected>Select a service...</option>
+            <option>Property Risk Report</option>
+            <option>Portfolio Dashboard</option>
+            <option>Land Suitability Analysis</option>
+            <option>Custom API Access</option>
+            <option>Satellite Imagery Analysis</option>
+            <option>GIS Training & Workshops</option>
+            <option>Other / Not sure yet</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Tell us about your project</label>
+          <textarea class="form-textarea" placeholder="What are you trying to solve? What data do you have? What's your timeline?"></textarea>
+        </div>
+        <button class="btn-primary" style="width:100%;text-align:center;">Send Inquiry →</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-inner">
+    <div class="footer-logo">Terra<span>Sight</span></div>
+    <ul class="footer-links">
+      <li><a href="#about">About</a></li>
+      <li><a href="#services">Services</a></li>
+      <li><a href="#portfolio">Portfolio</a></li>
+      <li><a href="#pricing">Pricing</a></li>
+      <li><a href="#blog">Insights</a></li>
+      <li><a href="#contact">Contact</a></li>
+    </ul>
+    <div class="footer-copy">© 2025 TerraSight. All rights reserved.</div>
+  </div>
+</footer>
+
+</body>
+</html>
